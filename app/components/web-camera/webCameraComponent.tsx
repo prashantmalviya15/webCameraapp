@@ -1,6 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
-'use client'
+"use client";
 
+// import { X } from "lucide";
+import { Download, Focus, Repeat, X } from "lucide-react";
+// import { createIcons, repeat } from 'lucide';
 import React, { useEffect, useRef, useState } from "react";
 
 export default function WebCameraComponent() {
@@ -11,7 +14,7 @@ export default function WebCameraComponent() {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [image, setImage] = useState<string | null>(null);
 
-  console.log("cemera",image)
+  console.log("cemera", image);
 
   // Start camera
   const startCamera = async () => {
@@ -58,44 +61,88 @@ export default function WebCameraComponent() {
     setImage(dataUrl);
   };
 
+  const downloadImage = () => {
+    if (!image) return;
+
+    const link = document.createElement("a");
+    link.href = image;
+    link.download = `capture-${Date.now()}.png`;
+    link.click();
+  };
+
+  const removeImage = () => {
+    setImage(null);
+  };
+
   return (
     <div className="flex flex-col items-center gap-4 p-4">
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        className="w-full max-w-md rounded-lg shadow-lg"
-      />
+      <div className="relative w-full max-w-md">
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          className="w-full rounded-lg shadow-lg"
+        />
+
+        {/* 🔄 Top-left button */}
+        <button
+          onClick={() =>
+            setFacingMode((prev) => (prev === "user" ? "environment" : "user"))
+          }
+          className="absolute top-2 right-2 bg-black/50 text-white p-2 rounded-full"
+        >
+          <Repeat className="w-5 h-5" />
+        </button>
+      </div>
 
       <canvas ref={canvasRef} className="hidden" />
 
       <div className="flex gap-3">
         {/* Switch Camera */}
-        <button
+        {/* <button
           onClick={() =>
             setFacingMode((prev) => (prev === "user" ? "environment" : "user"))
           }
           className="px-4 py-2 bg-blue-500 text-white rounded"
         >
-          Switch Camera
-        </button>
+          <Repeat />
+        </button> */}
 
         {/* Capture */}
         <button
           onClick={captureImage}
-          className="px-4 py-2 bg-green-500 text-white rounded"
+          className="px-4 py-2 bg-green-500 text-white rounded flex items-center gap-1 "
         >
+          <Focus size={20} />
           Capture
         </button>
       </div>
 
       {/* Preview */}
       {image && (
-        <img
-          src={image}
-          alt="Captured"
-          className="mt-4 w-full max-w-md rounded-lg border"
-        />
+        <div className="relative w-full max-w-md">
+          <img
+            src={image}
+            alt="Captured"
+            className="mt-4 w-full max-w-md rounded-lg border"
+          />
+
+          {/* 🔄 Top-left button */}
+          <div className="absolute top-2 right-2">
+            <button
+              className=" bg-black/50 text-white p-2 rounded-full"
+              onClick={() => downloadImage()}
+            >
+              <Download className="w-5 h-5" />
+            </button>
+            <button
+              className=" bg-black/50 text-white p-2 rounded-full"
+              onClick={() => removeImage()}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
